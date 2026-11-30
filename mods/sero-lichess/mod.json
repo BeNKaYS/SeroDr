@@ -1,0 +1,22 @@
+{
+  "title": "Sero Satranç",
+  "description": "Lichess günlük bulmacaları, canlı TV ve çevrimiçi satranç oyunları.",
+  "version": "1.0.0",
+  "place": "none",
+  "focusable": true,
+  "overlay": {
+    "kind": "window",
+    "key": "sero-lichess",
+    "width": 440,
+    "height": 700
+  },
+  "palette": [
+    {
+      "title": "Sero Satranç — Lichess",
+      "command": "mod.open",
+      "args": {
+        "name": "sero-lichess"
+      }
+    }
+  ]
+}

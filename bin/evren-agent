@@ -1,0 +1,17 @@
+#!/bin/sh
+KEY="${EVREN_API_KEY:-}"
+if [ -z "$KEY" ] && [ -f "$HOME/.local/share/evren/api.key" ]; then
+  KEY="$(tr -d '\r\n' < "$HOME/.local/share/evren/api.key")"
+fi
+if [ -z "$KEY" ]; then
+  echo "EVREN API anahtarı bulunamadı (~/.local/share/evren/api.key veya EVREN_API_KEY)." >&2
+  exit 1
+fi
+export EVREN_API_KEY="$KEY"
+MODEL="${EVREN_MODEL:-deepseek-v4.1-flash}"
+export OPENCODE_CONFIG_CONTENT="{\"model\":\"evren/$MODEL\"}"
+if [ "${1:-}" = "run" ]; then
+  shift
+  exec opencode run -m "evren/$MODEL" "$@"
+fi
+exec opencode "$@"

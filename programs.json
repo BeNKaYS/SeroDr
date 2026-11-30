@@ -1,0 +1,31 @@
+{
+  "programs": {
+    "deepseek-agent": {
+      "name": "DeepSeek Flash",
+      "icon": "icons/dsh-tui.svg",
+      "tint": true,
+      "tile": "#4d6bfe",
+      "color": "#ffffff",
+      "agent": true,
+      "run": ["deepseek-agent"]
+    },
+    "evren-agent": {
+      "name": "EVREN AI",
+      "icon": "icons/opencode.svg",
+      "tint": true,
+      "tile": "#0ea5e9",
+      "color": "#ffffff",
+      "agent": true,
+      "run": ["evren-agent"]
+    },
+    "ollama": {
+      "name": "Ollama",
+      "icon": "mods/workspace-chrome/server.svg",
+      "tint": true,
+      "tile": "#18181b",
+      "color": "#ffffff",
+      "agent": true,
+      "run": ["ollama-agent"]
+    }
+  }
+}

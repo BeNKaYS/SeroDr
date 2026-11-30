@@ -1,0 +1,22 @@
+{
+  "title": "Sero Okuyucu",
+  "description": "Sohbetlerde ve projelerde geçen Markdown ve kod dosyalarını Herdr içinde anında oku.",
+  "version": "1.0.0",
+  "place": "none",
+  "focusable": true,
+  "overlay": {
+    "kind": "window",
+    "key": "sero-reader",
+    "width": 780,
+    "height": 640
+  },
+  "palette": [
+    {
+      "title": "Sero Okuyucu — Dosya / Kod Önizle",
+      "command": "mod.open",
+      "args": {
+        "name": "sero-reader"
+      }
+    }
+  ]
+}

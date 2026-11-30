@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Sero Bildirimler mod.json",
+  "description": "Sero Bildirimler modülü ayarları.",
+  "type": "object",
+  "properties": {
+    "$schema": { "type": "string", "description": "Düzenleyiciler için şema yolu." },
+    "version": { "type": "string", "description": "Modül sürümü." },
+    "title": { "type": "string", "description": "Modül adı." },
+    "place": {
+      "enum": ["left", "right", "top", "bottom", "none"],
+      "description": "Modül yerleşimi (\"none\": yalnızca layout üzerinden)."
+    },
+    "settings": {
+      "type": "object",
+      "description": "Kullanıcı tercihleri.",
+      "additionalProperties": false,
+      "properties": {
+        "alerts": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "blocked": {
+              "title": "Onay bekliyor",
+              "description": "Bir ajan senden onay veya girdi beklediğinde bildirim gönder.",
+              "type": "boolean",
+              "default": true
+            },
+            "done": {
+              "title": "Tamamlandı",
+              "description": "Başka pencerede veya sekmedeyken bir ajan işini bitirdiğinde bildirim gönder.",
+              "type": "boolean",
+              "default": true
+            }
+          }
+        }
+      }
+    }
+  }
+}

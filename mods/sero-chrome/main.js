@@ -1,0 +1,116 @@
+// Sero Chrome: Orijinal Herdr kenar çubuğu üst/alt yapısının Türkçe ve SeroBetterSetting bağlantılı hâli.
+import * as fs from "fs/promises";
+import { View, div, image, svg } from "gpui-kit";
+import { h_flex, v_flex } from "gpui-base";
+import { appHome, checking, exec, readTextFile, theme, run, props, window, shared, setShared, updates, layout } from "herdr";
+
+import { watchBossPlacement, stopBossPlacement } from "./boss-placement.js";
+
+const isHerdrLayoutFile = (name) => /^(win98|terminals|main|main-edited(?:-\d+)?)\.(json|svg)$/i.test(name);
+
+function syncHerdrLayouts(cx) {
+  if (checking()) return;
+  cx.spawn(async () => {
+    const root = appHome();
+    let hide = true;
+    try {
+      const raw = await readTextFile(`${root}/mods/sero-chrome/mod.json`);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed?.settings?.hideHerdrLayouts === false) hide = false;
+      }
+    } catch {}
+    if (!hide) return;
+    const layoutsDir = `${root}/layouts`;
+    const disabledDir = `${root}/layouts-disabled`;
+    try {
+      const entries = await fs.readdir(layoutsDir, { withFileTypes: true });
+      const targets = entries.filter((e) => !e.isDirectory() && isHerdrLayoutFile(e.name)).map((e) => e.name);
+      if (targets.length) {
+        await fs.mkdir(disabledDir, { recursive: true });
+        for (const name of targets) {
+          try {
+            const content = await fs.readFile(`${layoutsDir}/${name}`);
+            await fs.writeFile(`${disabledDir}/${name}`, content);
+            await fs.unlink(`${layoutsDir}/${name}`);
+          } catch {}
+        }
+      }
+    } catch {}
+    try { await fs.unlink(`${root}/themes/win98.json`); } catch {}
+    try {
+      if (await fs.exists(`${root}/mods/win98`)) {
+        await exec("/bin/rm", ["-rf", "--", `${root}/mods/win98`], { timeout: 5000 });
+      }
+    } catch {}
+  });
+}
+
+const ICONS = "mods/workspace-chrome";
+
+function find(node, id) {
+  if (node?.id === id) return node;
+  for (const child of node?.children ?? []) {
+    const found = find(child, id);
+    if (found) return found;
+  }
+  return null;
+}
+
+const narrow = () => (find(layout(), "sidebar")?.size?.px ?? Infinity) < 160;
+
+function toggleSidebar() {
+  const width = find(layout(), "sidebar")?.size?.px;
+  if (!narrow()) setShared("sidebar.width", width);
+  setShared("sidebar.collapsed", !narrow());
+  run("layout.resize", { id: "sidebar", px: narrow() ? (shared("sidebar.width") ?? 268) : window()?.platform === "macos" ? 76 : 44 });
+}
+
+export default class SeroChrome extends View {
+  init(_p, cx) {
+    if (props()?.footer) {
+      this.bossPlacement = watchBossPlacement(cx);
+      syncHerdrLayouts(cx);
+    }
+  }
+  close() { stopBossPlacement(this.bossPlacement); }
+  button(id, label, action, tip = null) {
+    const t = theme();
+    return div().id(id).size(26).flex_none().flex().items_center().justify_center().rounded(6)
+      .text_color(t.muted).hover((s) => s.bg(t.hover).text_color(t.foreground))
+      .when(Boolean(tip), (el) => el.tooltip(tip))
+      .on_mouse_down("left", (_e, cx) => cx.stop_propagation()).on_click(action).child(label);
+  }
+
+  render() {
+    const t = theme();
+    const collapsed = narrow();
+    if (props()?.footer) {
+      const iconBtn = (id, icon, tip, action) => div().id(id).relative().size(28).flex_none().flex().items_center().justify_center().rounded(6)
+        .text_color(t.muted).hover((s) => s.bg(t.hover).text_color(t.foreground)).cursor_pointer()
+        .tooltip(tip)
+        .on_mouse_down("left", (_e, cx) => cx.stop_propagation())
+        .on_click(action)
+        .child(svg(icon.includes("/") ? icon : `${ICONS}/${icon}.svg`).size(15));
+      const ready = div().absolute().top(4).right(4).size(6).rounded_full().bg(t.accent);
+      return h_flex().size_full().bg(t.chrome).border_t(1).border_color(t.border).px(8).gap(4).items_center()
+        .when(collapsed, (el) => el.px(0).justify_center())
+        .child(iconBtn("sero-better-setting", "layers", "SeroBetterSetting (⌘⌥,)", () => run("mod.open", { name: "sero-better-setting" })))
+        .when(!collapsed, (el) => el
+          .child(iconBtn("settings", "settings", "Herdr Ayarları", () => run("app.settings"))
+            .when(Boolean(updates().app.ready), (b) => b.child(ready)))
+          .child(iconBtn("sero-browser", "mods/sero-browser/globe.svg", "Sero Browser — Ajan Tarayıcıları", () => run("mod.open", { name: "sero-browser" })))
+          .child(iconBtn("sero-boss", "mods/sero-boss/boss.svg", "Sero Boss — Ajan Ofisi", () => run("mod.open", { name: "sero-boss" })))
+          .child(iconBtn("sero-lichess", "mods/sero-lichess/icon.svg", "Sero Satranç — Lichess", () => run("mod.open", { name: "sero-lichess" }))
+            .when(Boolean(shared("sero-lichess")?.myTurn || shared("sero-lichess")?.challenges), (b) => b.child(ready)))
+          .child(iconBtn("machine", "plus", "Makine ekle", () => run("mod.open", { name: "machine-add" }))));
+    }
+    return h_flex().size_full().bg(t.chrome).pl(collapsed ? 6 : 14).pr(10).gap(4).items_center().text_size(13.5)
+      .when(window()?.platform === "macos" && !window()?.fullscreen && !collapsed, (el) => el.pl(76))
+      .when(!collapsed, (el) => el.child(h_flex().flex_1().gap(8).items_center()
+        .child(image("frame/welcome/herdr.png").size(20).rounded(5))
+        .child(div().font_semibold().text_color(t.foreground).child("SeroDr"))))
+      .when(!collapsed, (el) => el.child(this.button("search", svg(`${ICONS}/search.svg`).size(15), () => run("mod.open", { name: "picker" }), "Ara")))
+      .when(!(collapsed && window()?.platform === "macos"), (el) => el.child(this.button("sidebar-toggle", svg(`${ICONS}/sidebar.svg`).size(15), toggleSidebar, "Kenar çubuğunu aç/kapat")));
+  }
+}

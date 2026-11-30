@@ -1,0 +1,3 @@
+#!/bin/sh
+export EVREN_MODEL="${EVREN_MODEL:-mimo-v2.6-pro}"
+exec evren-agent "$@"

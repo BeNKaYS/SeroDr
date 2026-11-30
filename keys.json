@@ -1,0 +1,5 @@
+{
+  "global": {
+    "cmd-alt-,": "mod.open:sero-better-setting"
+  }
+}
