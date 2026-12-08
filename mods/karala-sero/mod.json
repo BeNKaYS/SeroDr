@@ -1,0 +1,23 @@
+{
+  "title": "Karala-Sero",
+  "description": "AI cevaplarını kopyalayıp derlemek, düzenlemek ve hazır olunca tekrar AI'ya vermek için kalıcı karalama defteri.",
+  "version": "1.0.0",
+  "place": "none",
+  "focusable": true,
+  "overlay": {
+    "kind": "window",
+    "key": "karala-sero",
+    "width": 580,
+    "height": 540
+  },
+  "palette": [
+    {
+      "title": "Karala-Sero — Karalama Defteri",
+      "command": "mod.open",
+      "args": {
+        "name": "karala-sero"
+      },
+      "words": "karalama defter not scratchpad karala sero ai kopyala yapıştır derle"
+    }
+  ]
+}

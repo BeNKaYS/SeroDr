@@ -1,0 +1,23 @@
+{
+  "title": "Sero Browser",
+  "description": "Ajan tarayıcılarını canlı izle; gerektiğinde fare ve klavye kontrolünü al.",
+  "version": "1.0.0",
+  "place": "none",
+  "focusable": true,
+  "overlay": {
+    "kind": "window",
+    "key": "sero-browser",
+    "width": 0.72,
+    "height": 0.78
+  },
+  "palette": [
+    {
+      "title": "Sero Browser — Ajan Tarayıcıları",
+      "command": "mod.open",
+      "args": {
+        "name": "sero-browser"
+      },
+      "words": "tarayıcı internet browser izle kontrol"
+    }
+  ]
+}

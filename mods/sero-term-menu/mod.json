@@ -1,0 +1,7 @@
+{
+  "title": "Sero Sağ-Tık Menüsü",
+  "description": "Terminalde seçili dosya/kodu Sero Okuyucu ile açan Türkçe sağ-tık menüsü.",
+  "version": "1.0.0",
+  "place": "none",
+  "focusable": true
+}

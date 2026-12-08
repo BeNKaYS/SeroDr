@@ -1,0 +1,10 @@
+{
+  "version": "1.0.0",
+  "title": "SeroBetterSetting",
+  "place": "none",
+  "overlay": {
+    "kind": "dialog",
+    "width": 940,
+    "height": 640
+  }
+}

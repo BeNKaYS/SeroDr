@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "title": "Sero Browser Ayarları",
+  "type": "object",
+  "properties": {
+    "settings": {
+      "type": "object",
+      "properties": {
+        "scope": {
+          "type": "string", "title": "Aranacak makineler",
+          "description": "Açık tarayıcı oturumlarının hangi makinelerde aranacağını belirler. Uzak makineler için SSH bağlantısı gerekir.",
+          "enum": ["all", "local"], "default": "all",
+          "x-labels": { "all": "Bu bilgisayar ve bağlı makineler", "local": "Yalnız bu bilgisayar" }
+        },
+        "scanEveryMs": {
+          "type": "integer", "title": "Oturum tarama aralığı",
+          "description": "Yeni açılan veya kapanan oturumların aranma sıklığı.",
+          "minimum": 1000, "maximum": 60000, "default": 4000, "x-unit": "ms"
+        },
+        "cardFps": {
+          "type": "integer", "title": "Kart görüntü hızı",
+          "description": "Genel görünümde her kartın saniyedeki görüntü sayısı.",
+          "minimum": 1, "maximum": 5, "default": 1, "x-unit": "kare/sn"
+        },
+        "viewerFps": {
+          "type": "integer", "title": "Oturum penceresi görüntü hızı",
+          "description": "Açık oturumun canlı görüntü hızı. Yüksek değerler daha fazla kaynak kullanır.",
+          "minimum": 1, "maximum": 30, "default": 15, "x-unit": "kare/sn"
+        }
+      }
+    }
+  }
+}

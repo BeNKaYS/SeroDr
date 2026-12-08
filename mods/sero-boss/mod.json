@@ -1,0 +1,22 @@
+{
+  "title": "Sero Boss",
+  "description": "Ajanlarını piksel ofiste izle; durumlarını ve bekleyen işleri takip et.",
+  "version": "1.0.0",
+  "place": "none",
+  "focusable": true,
+  "overlay": {
+    "kind": "window",
+    "key": "sero-boss",
+    "width": 480,
+    "height": 560
+  },
+  "palette": [
+    {
+      "title": "Sero Boss — Ajan Ofisi",
+      "command": "mod.open",
+      "args": {
+        "name": "sero-boss"
+      }
+    }
+  ]
+}

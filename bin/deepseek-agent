@@ -1,0 +1,42 @@
+#!/bin/sh
+# DeepSeek API -> OpenCode V2. Yalnız bu süreçte onay istemeden çalışır.
+if ! command -v opencode >/dev/null 2>&1; then
+  echo "OpenCode bulunamadı. Önce OpenCode'u kur veya PATH'e ekle." >&2
+  exit 1
+fi
+KEY="${DEEPSEEK_API_KEY:-}"
+if [ -z "$KEY" ] && [ -f "$HOME/.local/share/ai-quotas/deepseek.key" ]; then
+  KEY="$(tr -d '\r\n' < "$HOME/.local/share/ai-quotas/deepseek.key")"
+fi
+if [ -z "$KEY" ]; then
+  echo "DeepSeek API anahtarı bulunamadı (~/.local/share/ai-quotas/deepseek.key veya DEEPSEEK_API_KEY)." >&2
+  exit 1
+fi
+export DEEPSEEK_API_KEY="$KEY"
+unset KEY
+MODEL="${DEEPSEEK_MODEL:-deepseek-flash}"
+export DEEPSEEK_OPENCODE_MODEL="deepseek/$MODEL"
+export OPENCODE_CONFIG_CONTENT='{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "{env:DEEPSEEK_OPENCODE_MODEL}",
+  "providers": {
+    "deepseek": {
+      "env": ["DEEPSEEK_API_KEY"],
+      "settings": {
+        "baseURL": "https://api.deepseek.com",
+        "apiKey": "{env:DEEPSEEK_API_KEY}"
+      },
+      "models": {
+        "deepseek-flash": { "name": "DeepSeek Flash" },
+        "deepseek-v4-pro": { "name": "DeepSeek Pro" }
+      }
+    }
+  },
+  "permissions": [{ "action": "*", "resource": "*", "effect": "allow" }]
+}'
+# Ayrı sunucu API anahtarını ve bu başlatıcının izinlerini kendi ortamından alır.
+if [ "${1:-}" = "run" ]; then
+  shift
+  exec opencode --standalone run "$@"
+fi
+exec opencode --standalone --auto "$@"

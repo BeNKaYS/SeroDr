@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "title": "Sero Boss Ayarları",
+  "type": "object",
+  "properties": {
+    "settings": {
+      "type": "object",
+      "properties": {
+        "placement": {
+          "type": "string",
+          "title": "Yerleşim",
+          "description": "Alt çubuktaki robot simgesi her yerleşimde açılır pencereyi açar. Sol alt veya sağ alt panel isteğe bağlıdır.",
+          "enum": [
+            "popup",
+            "sidebar",
+            "right-bottom"
+          ],
+          "default": "popup",
+          "x-labels": {
+            "popup": "Yalnız açılır pencere",
+            "sidebar": "Sol alt panel",
+            "right-bottom": "Sağ alt panel"
+          }
+        },
+        "panelHeight": {
+          "type": "integer",
+          "title": "Alt panel yüksekliği",
+          "description": "Sol alt veya sağ alt panel seçiliyken kullanılan yükseklik.",
+          "minimum": 240,
+          "maximum": 500,
+          "default": 300,
+          "x-unit": "px"
+        },
+        "floor": {
+          "type": "string",
+          "title": "Zemin rengi",
+          "enum": [
+            "slate",
+            "tan",
+            "teal",
+            "sage",
+            "navy"
+          ],
+          "default": "slate",
+          "x-labels": {
+            "slate": "Arduvaz",
+            "tan": "Kum",
+            "teal": "Koyu petrol",
+            "sage": "Adaçayı",
+            "navy": "Gece mavisi"
+          }
+        },
+        "speech": {
+          "type": "boolean",
+          "title": "Konuşma balonları",
+          "default": true
+        },
+        "activity": {
+          "type": "boolean",
+          "title": "İşlem balonları",
+          "description": "İşlem bilgisi varsa onu, yoksa görev başlığını gösterir.",
+          "default": true
+        },
+        "chaos": {
+          "type": "boolean",
+          "title": "Kaos modu",
+          "default": false
+        },
+        "dev": {
+          "type": "boolean",
+          "title": "Geliştirici görünümü",
+          "default": false
+        },
+        "pets": {
+          "type": "object",
+          "title": "Hayvanlar",
+          "properties": {
+            "Buddy": {
+              "type": "boolean",
+              "title": "Buddy",
+              "default": true
+            },
+            "Snowy": {
+              "type": "boolean",
+              "title": "Snowy",
+              "default": true
+            },
+            "Simba": {
+              "type": "boolean",
+              "title": "Simba",
+              "default": true
+            },
+            "Jin-Bao": {
+              "type": "boolean",
+              "title": "Jin-Bao",
+              "default": true
+            },
+            "Jow-Shy": {
+              "type": "boolean",
+              "title": "Jow-Shy",
+              "default": true
+            }
+          }
+        }
+      }
+    }
+  }
+}

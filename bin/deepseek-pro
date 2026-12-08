@@ -1,0 +1,3 @@
+#!/bin/sh
+export DEEPSEEK_MODEL="deepseek-v4-pro"
+exec deepseek-agent "$@"
