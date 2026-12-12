@@ -1,6 +1,7 @@
 {
   "$schema": "./mod.schema.json",
+  "title": "Sero Bildirimler",
   "version": "1.2.0",
-  "place": "none",
-  "title": "Sero Bildirimler"
+  "description": "Türkçe ajan bildirimleri: onay bekliyor ve tamamlandı uyarıları.",
+  "place": "none"
 }

@@ -1,1 +1,6 @@
-{ "place": "none", "title": "Sero Agents" }
+{
+  "title": "Sero Agents",
+  "version": "1.0.0",
+  "description": "Türkçe ajan listesi; önceliğe veya alana göre gruplar, sabitleme destekler.",
+  "place": "none"
+}

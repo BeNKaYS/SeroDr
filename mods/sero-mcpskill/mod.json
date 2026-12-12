@@ -1,1 +1,6 @@
-{"place":"none","title":"Beceriler"}
+{
+  "title": "Beceriler",
+  "version": "1.0.0",
+  "description": "Sağ panelde beceri (skill) ve MCP sunucu yönetimi.",
+  "place": "none"
+}

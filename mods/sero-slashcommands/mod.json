@@ -1,4 +1,7 @@
 {
+  "title": "Sero Komutlar",
+  "version": "1.0.0",
+  "description": "Aktif ajan için tıklanabilir slash komutları ve Türkçe açıklamaları.",
   "name": "Sero Komutlar",
   "about": "Aktif ajan için tıklanabilir slash komutları ve Türkçe açıklamaları"
 }

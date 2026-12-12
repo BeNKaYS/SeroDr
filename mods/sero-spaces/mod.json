@@ -1,1 +1,6 @@
-{ "place": "none", "title": "Sero Spaces" }
+{
+  "title": "Sero Spaces",
+  "version": "1.0.0",
+  "description": "Sol alan listesi: manuel sıra, Finder'da aç, onay bekleyen alanlarda kırmızı uyarı.",
+  "place": "none"
+}

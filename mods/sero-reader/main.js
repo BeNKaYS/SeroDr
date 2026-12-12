@@ -59,7 +59,7 @@ export default class SeroReader extends View {
 
     const req = shared("sero-reader.request");
     if (req) setShared("sero-reader.request", null);
-    const initialRaw = req?.query || cx.read_from_clipboard() || "";
+    const initialRaw = req?.query || safeClip(cx) || "";
     const initial = cleanQuery(initialRaw);
     this.cwd = req?.cwd || activeCwd();
 
@@ -306,7 +306,7 @@ print(json.dumps(found, ensure_ascii=False))
                     this.copied = true;
                     cx.notify();
                     cx.spawn(async (cx) => {
-                      await new Promise((r) => setTimeout(r, 1500));
+                      await cx.sleep(1500);
                       this.copied = false;
                       cx.notify();
                     });
@@ -411,4 +411,9 @@ print(json.dumps(found, ensure_ascii=False))
       // İçerik
       .child(div().flex_1().min_h(0).w_full().child(this.renderBody(t)));
   }
+}
+
+// Pano okuma izni olmayan ortamlarda (herdr-app check) hata yerine undefined döner.
+function safeClip(cx) {
+  try { return cx.read_from_clipboard(); } catch { return undefined; }
 }

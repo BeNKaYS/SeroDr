@@ -1,4 +1,4 @@
-# SeroDr v2.0.0
+# SeroDr v2.0.2
 
 Herdr için sıfırdan temizlenmiş, bağımsız ve tamamen Türkçe düzen (`sero-herdr`), tema paketi ve `sero-*` modül koleksiyonu.
 
@@ -11,6 +11,15 @@ Herdr için sıfırdan temizlenmiş, bağımsız ve tamamen Türkçe düzen (`se
 ```
 
 Betik mevcut ayarları `~/.serodr-backups/` altına yedekler, `sero-herdr` düzenini, temaları, `sero-*` modüllerini, `programs.json` ve `bin/` araçlarını (`~/.local/bin`) kurar.
+
+## Kurulum (Windows)
+
+`SeroDr-Kur.bat` dosyasına çift tıklayın. Asıl kurulumu yanındaki `SeroDr-Kur.ps1` yapar; Python gerekmez.
+
+- Hedef: `%USERPROFILE%\.config\herdr-app` (`HERDR_APP_HOME` ile değiştirilebilir)
+- Yedek: `%USERPROFILE%\.serodr-backups\`
+- `bin\*.ps1` araçları `%USERPROFILE%\.local\bin` altına, her biri için bir `.cmd` kısayoluyla kurulur; klasör kullanıcı PATH'ine eklenir.
+- Kısayollar: SeroBetterSetting `Ctrl+Shift+,` (Windows'ta Ctrl+Alt, AltGr olduğu için kullanılmaz), düzen değiştir `Ctrl+Shift+L`.
 
 Kökteki `settings.json`, terminal kontrastı için `minimum_contrast: 4.5` ayarını içerir. Kurucu mevcut `settings.json` dosyasını yedekler ve yalnız bu ayarı birleştirir; diğer ayarları ve daha yüksek kontrast değerlerini korur. Ayar birleştirme için Python 3 gerekir.
 

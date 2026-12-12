@@ -624,7 +624,7 @@ class Viewer {
         if (!this.control || !this.feed) return;
         cx.stop_propagation();
         if (e.keystroke === "cmd-v" || e.keystroke === "ctrl-v") {
-          for (const m of textMessages(cx.read_from_clipboard())) this.feed.send(m);
+          for (const m of textMessages(safeClip(cx))) this.feed.send(m);
         } else {
           for (const m of keyMessages(e, this.os)) this.feed.send(m);
         }
@@ -857,4 +857,9 @@ export default class AgentBrowser extends View {
   async close() {
     if (this.ready) this.impl.close();
   }
+}
+
+// Pano okuma izni olmayan ortamlarda (herdr-app check) hata yerine undefined döner.
+function safeClip(cx) {
+  try { return cx.read_from_clipboard(); } catch { return undefined; }
 }

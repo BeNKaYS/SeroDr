@@ -1,1 +1,6 @@
-{ "place": "none", "title": "Sero Scripts" }
+{
+  "title": "Sero Scripts",
+  "version": "1.0.0",
+  "description": "Projedeki package.json script'lerini hızlıca çalıştırır.",
+  "place": "none"
+}

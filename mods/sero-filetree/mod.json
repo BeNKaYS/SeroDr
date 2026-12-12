@@ -1,1 +1,10 @@
-{ "place": "none", "title": "Sero FileTree", "overlay": { "width": 220, "height": 206 } }
+{
+  "title": "Sero FileTree",
+  "version": "1.0.0",
+  "description": "Türkçe dosya ağacı: Ağaç / Son / Değişen görünümleri, Git özeti ve Material ikonlar.",
+  "place": "none",
+  "overlay": {
+    "width": 220,
+    "height": 206
+  }
+}

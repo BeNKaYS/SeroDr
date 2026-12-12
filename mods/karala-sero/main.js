@@ -202,8 +202,8 @@ export default class KaralaSero extends View {
   scheduleDiskSave(val, cx) {
     if (checking()) return;
     const seq = ++this.saveSeq;
-    cx.spawn(async () => {
-      await new Promise((r) => setTimeout(r, 350));
+    cx.spawn(async (cx) => {
+      await cx.sleep(350);
       if (seq !== this.saveSeq || this.closed) return;
       await writeDiskFile(val);
     });
@@ -214,7 +214,7 @@ export default class KaralaSero extends View {
     this.statusMsg = { kind, text };
     cx.notify();
     cx.spawn(async (cx) => {
-      await new Promise((r) => setTimeout(r, ms));
+      await cx.sleep(ms);
       if (seq !== this.statusSeq || this.closed) return;
       this.statusMsg = null;
       cx.notify();
@@ -233,7 +233,7 @@ export default class KaralaSero extends View {
   }
 
   appendFromClipboard(cx) {
-    const clip = cx.read_from_clipboard();
+    const clip = safeClip(cx);
     if (!clip || !clip.trim()) {
       this.flashStatus("warn", "Panoda eklenecek metin bulunamadı.", cx);
       return;
@@ -330,7 +330,7 @@ export default class KaralaSero extends View {
     this.confirmClear = true;
     cx.notify();
     cx.spawn(async (cx) => {
-      await new Promise((r) => setTimeout(r, 5000));
+      await cx.sleep(5000);
       if (seq !== this.clearSeq || this.closed) return;
       if (this.confirmClear) {
         this.confirmClear = false;
@@ -755,4 +755,9 @@ export default class KaralaSero extends View {
           ),
       );
   }
+}
+
+// Pano okuma izni olmayan ortamlarda (herdr-app check) hata yerine undefined döner.
+function safeClip(cx) {
+  try { return cx.read_from_clipboard(); } catch { return undefined; }
 }

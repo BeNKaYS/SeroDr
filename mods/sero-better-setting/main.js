@@ -503,7 +503,7 @@ export default class SeroBetterSetting extends View {
 
     cx.notify();
     cx.spawn(async (cx) => {
-      await new Promise((r) => setTimeout(r, 120));
+      await cx.sleep(120);
       cx.notify();
     });
   }
@@ -544,7 +544,7 @@ export default class SeroBetterSetting extends View {
     this.setNotice("ok", `${unique.length} gizli modül bloğu tekrar gösterildi.`);
     cx.notify();
     cx.spawn(async (cx) => {
-      await new Promise((r) => setTimeout(r, 120));
+      await cx.sleep(120);
       cx.notify();
     });
   }

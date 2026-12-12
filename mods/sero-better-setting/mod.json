@@ -1,6 +1,7 @@
 {
-  "version": "1.0.0",
   "title": "SeroBetterSetting",
+  "version": "1.0.0",
+  "description": "Modülleri gizle/göster, temalar, mod ayarları ve oturum yedeği tek pencerede.",
   "place": "none",
   "overlay": {
     "kind": "dialog",

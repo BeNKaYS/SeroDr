@@ -68,8 +68,8 @@ export default class SeroTermMenu extends View {
       if (hasSelection) run("terminal.copy");
       this.close();
       cx.spawn(async (cx) => {
-        if (hasSelection) await new Promise((r) => setTimeout(r, 70));
-        const clip = cx.read_from_clipboard() || "";
+        if (hasSelection) await cx.sleep(70);
+        const clip = safeClip(cx) || "";
         setShared("sero-reader.request", { query: clip, cwd });
         run("mod.open", { name: "sero-reader" });
       });
@@ -132,4 +132,9 @@ export default class SeroTermMenu extends View {
         }),
       );
   }
+}
+
+// Pano okuma izni olmayan ortamlarda (herdr-app check) hata yerine undefined döner.
+function safeClip(cx) {
+  try { return cx.read_from_clipboard(); } catch { return undefined; }
 }

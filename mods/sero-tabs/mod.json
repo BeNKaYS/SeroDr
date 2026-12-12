@@ -1,1 +1,6 @@
-{ "place": "none", "title": "Sero Tabs" }
+{
+  "title": "Sero Tabs",
+  "version": "1.0.0",
+  "description": "Üst sekme çubuğu; son sekme kapanınca alan kapanmaz, Dosyalar/Beceriler/Komutlar düğmeleri.",
+  "place": "none"
+}

@@ -1,5 +1,7 @@
 {
   "title": "Sero Alan Menüsü",
+  "version": "1.0.0",
+  "description": "Türkçe Yeni Alan / Çalışma Ağacı menüsü.",
   "place": "none",
   "overlay": {
     "width": 220,

@@ -5,9 +5,9 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 HERDR_HOME="${HERDR_APP_HOME:-$HOME/.config/herdr-app}"
 STAMP="$(date +%Y%m%d-%H%M%S)"
 BACKUP_DIR="$HOME/.serodr-backups/kurulum-oncesi-$STAMP"
-VERSION="2.0.0"
+VERSION="2.0.2"
 if [ -f "$SCRIPT_DIR/version.json" ] && command -v python3 >/dev/null 2>&1; then
-  VERSION="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8")).get("surum","2.0.0"))' "$SCRIPT_DIR/version.json" 2>/dev/null || echo "2.0.0")"
+  VERSION="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8")).get("surum","2.0.2"))' "$SCRIPT_DIR/version.json" 2>/dev/null || echo "2.0.2")"
 fi
 
 clear

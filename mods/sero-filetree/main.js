@@ -289,7 +289,7 @@ function sendToAgent(cx, abs) {
   const cwd = panes().find((p) => p.terminal === address)?.cwd;
   const rel = relTo(cwd, abs), path = rel || abs;
   const text = `@${/\s/.test(path) ? `"${path}"` : path} `;
-  const before = cx.read_from_clipboard();
+  const before = safeClip(cx);
   cx.write_to_clipboard(text);
   run("pane.focus", { terminal: address });
   run("terminal.paste");
@@ -1220,4 +1220,9 @@ export default class FileTree extends View {
       .when(Boolean(this.hits?.length >= FIND_LIMIT), (el) => el.child(div().px(10).py(3).text_size(11).text_color(t.dim).child(`İlk ${FIND_LIMIT} eşleşme · Enter ile seçiliye git`)))
       .when(Boolean(this.cursor || this.chip), (el) => el.child(this.footer(t)));
   }
+}
+
+// Pano okuma izni olmayan ortamlarda (herdr-app check) hata yerine undefined döner.
+function safeClip(cx) {
+  try { return cx.read_from_clipboard(); } catch { return undefined; }
 }

@@ -1,6 +1,8 @@
 {
-  "place": "none",
   "title": "Sero Chrome",
+  "version": "1.0.0",
+  "description": "Sol kenar çubuğu: başlık, arama ve Sero araçlarına kısayollar.",
+  "place": "none",
   "settings": {
     "hideHerdrLayouts": true
   }
