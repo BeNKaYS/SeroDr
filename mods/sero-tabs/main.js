@@ -3,6 +3,10 @@ import { h_flex, v_flex } from "gpui-base";
 import { spaces, panes, focused, run, openOverlay, closeOverlay, theme, window, shared, setShared, layout, settings, props } from "herdr";
 // A copy of mods/run-scripts/scripts.js: a mod can only import from its own folder.
 import { findProject, control as runControl } from "./run-scripts.js";
+import { MONO, fill, onFill, statusFill, upper } from "./lisa.js";
+
+// Lisa look when the theme carries Lisa fills (lisa-day / lisa-dusk).
+const isLisa = (t) => Boolean(t.fill_1);
 
 // SeroDr sekme çubuğu: klasör_adres adlandırma, görsel çizgili sürükle-bırak,
 // son sekmenin yanında +, sekme sınırı + taşan sekmeler ⋮ menüsü,
@@ -546,9 +550,12 @@ export default class Tabs extends View {
 
     const ps = panes();
     const stop = (_e, cx) => cx.stop_propagation();
-    const line = (el) => el.border_b(1).border_color(t.border);
-    const button = (id, child, action, tip) => div().id(id).size(28).flex_none().flex().items_center().justify_center().rounded(R).text_color(t.dim)
-      .hover((s) => s.bg(t.hover).text_color(hi)).when(Boolean(tip), (el) => el.tooltip(tip))
+    const lisa = isLisa(t);
+    // Lisa: the bar carries one 3px rule and the folder tabs stand on it.
+    const line = (el) => lisa ? el : el.border_b(1).border_color(t.border);
+    const lisaHover = (el) => el.rounded_full().border_3().border_color("#00000000").hover((s) => s.bg(fill(t, 3)).border_color(t.border).text_color(onFill(t, 3)));
+    const button = (id, child, action, tip) => div().id(id).size(28).flex_none().flex().items_center().justify_center().text_color(t.dim)
+      .when(lisa, lisaHover).when(!lisa, (el) => el.rounded(R).hover((s) => s.bg(t.hover).text_color(hi))).when(Boolean(tip), (el) => el.tooltip(tip))
       .on_mouse_down("left", stop).on_click(action).child(child);
 
     const item = (c) => {
@@ -560,10 +567,13 @@ export default class Tabs extends View {
       const draggingSelf = this.tabDrag?.active && this.tabDrag.id === c.id;
       const dropHere = this.tabDrag?.active && this.tabDrag.target?.id === c.id && this.tabDrag.id !== c.id;
 
-      return h_flex().id(`tab-${c.id}`).relative().h_full().min_w(TAB_MIN_W).max_w(TAB_MAX_W).flex_none().pl(12).pr(8).gap(8).items_center().text_size(12.5)
-        .border_r(1).border_color(t.border)
-        .when(on, (el) => el.bg(t.background).text_color(t.foreground))
-        .when(!on, (el) => line(el).bg(t.chrome).text_color(t.dim).hover((s) => s.bg(t.hover).text_color(t.muted)))
+      const n = statusFill(c.status), ink = onFill(t, n);
+      return h_flex().id(`tab-${c.id}`).relative().min_w(TAB_MIN_W).max_w(TAB_MAX_W).flex_none().pl(12).pr(8).gap(8).items_center().text_size(12.5)
+        .when(lisa, (el) => el.h(on ? 36 : 30).rounded_t(10).border_t_3().border_l_3().border_r_3().border_color(t.border)
+          .bg(fill(t, n)).text_color(ink).font_family(MONO).font_bold().text_size(11))
+        .when(!lisa, (el) => el.h_full().border_r(1).border_color(t.border)
+          .when(on, (el) => el.bg(t.background).text_color(t.foreground))
+          .when(!on, (el) => line(el).bg(t.chrome).text_color(t.dim).hover((s) => s.bg(t.hover).text_color(t.muted))))
         .when(draggingSelf, (el) => el.opacity(0.4))
         .on_hover((over, cx) => {
           if (over) this.hovered = c.id;
@@ -575,14 +585,15 @@ export default class Tabs extends View {
         .on_mouse_up("left", (e, cx) => { cx.stop_propagation(); this.finishTabDrag(space, c.id, cx); })
         .on_mouse_down("right", () => openOverlay({ mod: "menu", kind: "popup", width: 200, props: { tab: "tab", target: { id: c.id, space: space.id } } }))
         .child(program?.icon
-          ? (program.tint ? svg(program.icon).size(14).flex_none().text_color(on ? t.foreground : t.dim) : image(program.icon).size(14).flex_none())
+          ? (program.tint ? svg(program.icon).size(14).flex_none().text_color(lisa ? ink : on ? t.foreground : t.dim) : image(program.icon).size(14).flex_none())
           : svg(`${ICONS}/terminal.svg`).size(13).flex_none())
-        .child(div().flex_shrink(1).min_w(0).truncate().child(c.zoomed ? `${name} Z` : name))
-        .when(c.status && c.status !== "idle", (el) => el.child(dot(t, c.status, 9)))
+        .child(div().flex_shrink(1).min_w(0).truncate().child(lisa ? (c.zoomed ? `${name} Z` : name).toUpperCase() : c.zoomed ? `${name} Z` : name))
+        .when(!lisa && c.status && c.status !== "idle", (el) => el.child(dot(t, c.status, 9)))
         .child(div().flex_1())
-        .child(div().id(`close-${c.id}`).size(20).flex_none().flex().items_center().justify_center().rounded(R).text_color(t.dim)
+        .child(div().id(`close-${c.id}`).size(20).flex_none().flex().items_center().justify_center().rounded(lisa ? 10 : R).text_color(lisa ? ink : t.dim)
           .when(!closable, (el) => el.opacity(0))
-          .when(closable, (el) => el.hover((s) => s.bg(t.input).text_color(hi))
+          .when(closable, (el) => el.hover((s) => lisa ? s.bg(ink).text_color(fill(t, n)) : s.bg(t.input).text_color(hi)))
+          .when(closable, (el) => el
             .on_mouse_down("left", stop).on_click((_e, cx) => {
               cx.stop_propagation();
               // Son sekme kapanınca space de kapanmasın: önce boş yeni sekme aç, sonra bunu kapat.
@@ -610,9 +621,11 @@ export default class Tabs extends View {
       const on = panel && !panel.hidden && body?.active === id;
       const draggingSelf = this.btnDrag?.active && this.btnDrag.id === id;
       const dropHere = this.btnDrag?.active && this.btnDrag.target?.kind === "btn" && this.btnDrag.target.id === id && this.btnDrag.id !== id;
-      return h_flex().id(`panel-${id}`).relative().h(28).px(10).gap(6).flex_none().items_center().rounded(R)
-        .text_size(12.5).border(1).border_color(on ? t.selected : t.chrome).bg(on ? t.selected : t.chrome).text_color(on ? hi : t.muted)
-        .hover((s) => s.bg(t.hover).text_color(hi))
+      return h_flex().id(`panel-${id}`).relative().h(28).px(10).gap(6).flex_none().items_center()
+        .when(lisa, (el) => el.h(32).px(12).rounded_full().border_3().border_color(t.border).font_medium().text_size(13)
+          .bg(on ? fill(t, 5) : t.canvas).text_color(on ? onFill(t, 5) : t.foreground).hover((s) => on ? s : s.bg(fill(t, 3)).text_color(onFill(t, 3))))
+        .when(!lisa, (el) => el.rounded(R).text_size(12.5).border(1).border_color(on ? t.selected : t.chrome).bg(on ? t.selected : t.chrome).text_color(on ? hi : t.muted)
+          .hover((s) => s.bg(t.hover).text_color(hi)))
         .when(draggingSelf, (el) => el.opacity(0.4))
         .tooltip(`${label} · Sıralamak için sürükle, gizlemek için ⋮ üzerine bırak`)
         .on_mouse_down("left", (e, cx) => this.beginBtnDrag(id, e, cx))
@@ -632,7 +645,8 @@ export default class Tabs extends View {
     const dropOnNewTab = this.tabDrag?.active && this.tabDrag.target?.id === "__end__";
     const dropOnOverflow = this.btnDrag?.active && this.btnDrag.target?.kind === "overflow";
 
-    return h_flex().size_full().min_w(0).items_center().bg(t.chrome)
+    return h_flex().size_full().min_w(0).items_center().bg(lisa ? t.canvas : t.chrome)
+      .when(lisa, (el) => el.border_b_3().border_color(t.border))
       .on_mouse_up("left", (_e, cx) => {
         if (this.tabDrag) this.finishTabDrag(space, null, cx);
         if (this.btnDrag) this.finishBtnDrag(panelIds, cx);
@@ -645,6 +659,7 @@ export default class Tabs extends View {
           .min_w(0)
           .h_full()
           .overflow_hidden()
+          .when(lisa, (el) => el.items_end().gap(4).pl(8))
           .on_size_change((size, cx) => {
             if (Math.abs(size.width - this.tabAreaWidth) > 4) {
               this.tabAreaWidth = size.width;
@@ -653,7 +668,7 @@ export default class Tabs extends View {
           })
           .children(visibleTabs.map(item))
           .child(
-            line(h_flex().id("tab-new-slot").relative().h_full().px(4).items_center().flex_none())
+            line(h_flex().id("tab-new-slot").relative().h_full().px(4).items_center().flex_none().when(lisa, (el) => el.self_center()))
               .on_mouse_move((e, cx) => this.hoverTabDrag("__end__", e, cx, true))
               .on_mouse_up("left", (e, cx) => {
                 if (this.tabDrag?.active) { cx.stop_propagation(); this.finishTabDrag(space, null, cx); }
@@ -666,7 +681,7 @@ export default class Tabs extends View {
           )
           .child(line(div().flex_1().min_w(0).h_full()))
           .child(
-            line(h_flex().id("tab-overflow-slot").h_full().px(4).items_center().flex_none().border_r(1).border_color(t.border))
+            line(h_flex().id("tab-overflow-slot").h_full().px(4).items_center().flex_none().when(!lisa, (el) => el.border_r(1).border_color(t.border)))
               .child(
                 h_flex()
                   .id("tab-overflow-btn")
@@ -676,11 +691,11 @@ export default class Tabs extends View {
                   .flex_none()
                   .items_center()
                   .justify_center()
-                  .rounded(R)
                   .cursor_pointer()
-                  .bg(overflowTabs.length ? t.selected : t.chrome)
-                  .text_color(overflowTabs.length ? hi : t.dim)
-                  .hover((s) => s.bg(t.hover).text_color(hi))
+                  .when(lisa, (el) => lisaHover(el).bg(overflowTabs.length ? fill(t, 3) : t.canvas).text_color(overflowTabs.length ? onFill(t, 3) : t.muted))
+                  .when(!lisa, (el) => el.rounded(R).bg(overflowTabs.length ? t.selected : t.chrome)
+                    .text_color(overflowTabs.length ? hi : t.dim)
+                    .hover((s) => s.bg(t.hover).text_color(hi)))
                   .tooltip(overflowTabs.length
                     ? `Kalan sekmeler (${overflowTabs.length})`
                     : `Tüm sekmeler (${shown.length})`)
@@ -691,7 +706,7 @@ export default class Tabs extends View {
                   })
                   .child(svg(`${ICONS}/more-vertical.svg`).size(14))
                   .when(overflowTabs.length > 0, (el) => el.child(
-                    div().text_size(10.5).font_semibold().text_color(hi).child(`+${overflowTabs.length}`)
+                    div().text_size(10.5).font_semibold().text_color(lisa ? onFill(t, 3) : hi).child(`+${overflowTabs.length}`)
                   ))
               )
           )
@@ -709,10 +724,11 @@ export default class Tabs extends View {
             .flex_none()
             .items_center()
             .justify_center()
-            .rounded(R)
-            .border(1)
-            .border_color(dropOnOverflow ? t.accent : t.chrome)
-            .bg(dropOnOverflow ? t.selected : t.chrome)
+            .rounded(lisa ? 16 : R)
+            .when(lisa, (el) => el.border_3())
+            .when(!lisa, (el) => el.border(1))
+            .border_color(dropOnOverflow ? t.accent : lisa ? "#00000000" : t.chrome)
+            .bg(dropOnOverflow ? (lisa ? fill(t, 5) : t.selected) : lisa ? t.canvas : t.chrome)
             .text_color(dropOnOverflow ? hi : hiddenPanels.length ? t.foreground : t.dim)
             .cursor_pointer()
             .tooltip(hiddenPanels.length

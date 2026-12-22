@@ -21,7 +21,7 @@ import {
 
 const I = (name) => `mods/sero-better-setting/icons/${name}.svg`;
 const SELF_MOD = "sero-better-setting";
-const SERODR_CORE_MODS = new Set(["sero-chrome", "sero-spaces", "sero-agents", "sero-tabs", "nightfall-chrome", "nightfall-spaces", "nightfall-tabs", "nightfall-pane"]);
+const SERODR_CORE_MODS = new Set(["sero-chrome", "sero-spaces", "sero-agents", "sero-tabs", "sero-pane", "nightfall-chrome", "nightfall-spaces", "nightfall-tabs", "nightfall-pane"]);
 const HERDR_CORE_MODS = new Set([
   "confirm",
   "prompt",
@@ -1649,6 +1649,7 @@ export default class SeroBetterSetting extends View {
             }
           } catch {}
           try { await fs.unlink(`${root}/themes/win98.json`); } catch {}
+          try { await fs.unlink(`${root}/themes/atom-one-dark.json`); } catch {} // Herdr writes it back on every start
           try {
             if (await fs.exists(`${root}/mods/win98`)) {
               const { program, args } = removePathCmd(`${root}/mods/win98`);

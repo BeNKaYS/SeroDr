@@ -27,6 +27,18 @@ function safeId(str) {
 }
 const R = 4;
 const MONO = "Geist Mono";
+import { fill as lisaFill, onFill as lisaOnFill, statusFill as lisaStatusFill, lift as lisaLift } from "./lisa.js";
+
+// Lisa look when the theme carries Lisa fills (lisa-day / lisa-dusk): rows are
+// pills filled with their status under a 3px edge, ink text, and the shown one
+// lifts on a hard shadow.
+const isLisa = (t) => Boolean(t.fill_1);
+// The theme as seen on a fill: every text colour becomes the fill's ink.
+const onPill = (t, n) => {
+  const ink = lisaOnFill(t, n);
+  return { ...t, foreground: ink, ansi15: ink, muted: ink, dim: ink, done: ink, blocked: ink, working: ink, idle: ink, accent: ink,
+    input: "#00000022", hover: "#00000014", selected: "#00000022" };
+};
 const bright = (t) => (settings()?.dark === false ? t.foreground : t.ansi15);
 const PINS = "nightfall.spaces.pinned";
 // { space, panel, at }: nightfall-tabs shows that panel when that space comes into view.
@@ -819,13 +831,20 @@ end try`
   // A worktree under its open repo: a 28 px line from the card's text column, with
   // its branch and its state.
   worktree({ w, i, g }, t, dimmed = false) {
-    const on = w.active, soft = t.dim, blocked = w.status === "blocked";
+    const lisa = isLisa(t);
+    const page = t, pillN = lisaStatusFill(w.status);
     const hovered = this.hovered === w.id;
+    const passive = lisa && dimmed;
+    if (lisa) t = passive ? (hovered ? onPill(page, 3) : { ...page, foreground: page.muted, ansi15: page.muted }) : onPill(t, pillN);
+    const on = w.active, soft = t.dim, blocked = w.status === "blocked";
     return h_flex().id(`space-${w.id}`).relative().h(28).mx(8).pl(50).pr(10).gap(8).items_center().rounded(R).text_size(12)
-      .when(dimmed, (el) => el.opacity(hovered ? 0.75 : 0.35))
-      .when(on, (el) => el.bg(t.selected))
-      .when(!on, (el) => el.hover((s) => s.bg(t.hover)))
-      .when(blocked, (el) => el.child(blockedRing(t, R)))
+      .when(lisa, (el) => el.h(26).ml(40).pl(12).rounded_full().border_3().border_color(page.border).bg(lisaFill(page, pillN)))
+      .when(lisa && on, (el) => el.border_color(page.ring ?? page.border))
+      .when(passive, (el) => el.bg(hovered ? lisaFill(page, 3) : page.chrome).border_color(hovered ? page.border : page.dim))
+      .when(dimmed && !lisa, (el) => el.opacity(hovered ? 0.75 : 0.35))
+      .when(!lisa && on, (el) => el.bg(t.selected))
+      .when(!lisa && !on, (el) => el.hover((s) => s.bg(t.hover)))
+      .when(!lisa && blocked, (el) => el.child(blockedRing(t, R)))
       .map(this.press(w, i))
       .child(svg(`${ICONS}/fork.svg`).size(12).flex_none().text_color(soft))
       .child(div().flex_1().min_w(0).truncate().text_color(on ? bright(t) : t.muted).child(w.name))
@@ -863,12 +882,21 @@ end try`
   card(head, t, ps, trees, open, now, dimmed = false) {
     const { w, i } = head;
     const on = w.active;
-    const color = colorOf(w.id, t);
+    const lisa = isLisa(t);
+    const pillStatus = w.status === "blocked" || trees.some((r) => r.w.status === "blocked") ? "blocked" : w.status;
+    const pillN = lisaStatusFill(pillStatus);
+    const page = t;
     const pinned = this.pins().includes(w.id);
     const hovered = this.hovered === w.id;
+    // Lisa, passive (filtered out): no fill, a grey edge and grey text on the
+    // sidebar; yellow under the pointer like every Lisa hover.
+    const passive = lisa && dimmed;
+    const edge = passive && !hovered ? page.dim : t.border;
+    if (lisa) t = passive ? (hovered ? onPill(page, 3) : { ...page, foreground: page.muted, ansi15: page.muted }) : onPill(t, pillN);
+    const color = colorOf(w.id, t);
     // The shown space: the selected fill (as the focused agent's row), bright text, and a
     // solid avatar tile.
-    const under = on ? t.selected : hovered ? t.hover : t.chrome;
+    const under = passive ? (hovered ? lisaFill(page, 3) : page.chrome) : lisa ? lisaFill(page, pillN) : on ? t.selected : hovered ? t.hover : t.chrome;
     const ink = bright(t), soft = t.dim;
     const title = this.heading(w, ps);
     const quiet = !on && (!w.status || w.status === "idle");
@@ -889,15 +917,17 @@ end try`
       .child(svg(`${ICONS}/${pinned && hovered ? "pin-off" : "pin"}.svg`).size(PIN));
     const blocked = w.status === "blocked" || trees.some((r) => r.w.status === "blocked");
     const iconPath = this.customIconOf(w.id);
-    const card = h_flex().id(`space-${w.id}`).relative().h(57).px(10).gap(12).items_center().rounded(R)
+    const card = h_flex().id(`space-${w.id}`).relative().h(lisa ? 53 : 57).px(10).gap(12).items_center()
+      .when(lisa, (el) => el.rounded(24).border_color(edge).pl(12).when(on, (el) => el.border(4)).when(!on, (el) => el.border_3()))
+      .when(!lisa, (el) => el.rounded(R))
       .bg(under)
-      .when(dimmed, (el) => el.opacity(hovered ? 0.75 : 0.35))
-      .when(blocked, (el) => el.child(blockedRing(t, R)))
+      .when(dimmed && !lisa, (el) => el.opacity(hovered ? 0.75 : 0.35))
+      .when(blocked && !lisa, (el) => el.child(blockedRing(t, R)))
       .map(this.press(w, i))
       .child(avatar(t, w.name, color, 28, under, w.status, pinned || hovered ? pin : null, on || hovered, iconPath))
       .child(v_flex().flex_1().min_w(0).gap(3)
         .child(h_flex().h(18).gap(8).items_center()
-          .child(div().flex_1().min_w(0).truncate().text_size(12).text_color(on ? ink : t.muted).child(w.name))
+          .child(div().flex_1().min_w(0).truncate().text_size(12).text_color(on ? ink : t.muted).when(lisa, (el) => el.font_medium().text_size(13)).child(w.name))
           .when(Boolean(since), (el) => el.child(div().flex_none().font_family(MONO).text_size(11).text_color(t[STATES[since.st].tone]).child(since.text)))
           .when(!since && Boolean(branch), (el) => el.child(this.branchTag(t, color, branch, 120, on ? soft : null))))
         .child(h_flex().h(20).gap(8).items_center()
@@ -906,6 +936,8 @@ end try`
           .children([this.changesLink(w, head.g, t, on ? soft : t.dim)].filter(Boolean))
           .when(trees.length > 0, (el) => el.child(this.wtButton(head, trees, open, t)))
           .children([this.topButton(w, t), this.folderButton(w, ps, t)].filter(Boolean))));
+    // Lisa: no shadow; the shown space carries a thicker black edge.
+    if (lisa) return div().h(61).px(8).pb(4).child(lisaLift(page, card, false));
     return div().h(61).px(8).pb(4).child(card);
   }
 
@@ -919,16 +951,18 @@ end try`
     return v_flex().id("rail").size_full().min_h(0).bg(t.chrome).pt(8).pb(8).gap(4).items_center().overflow_y_scroll()
       .children(groups.map((b) => {
         const w = b.head.w, on = w.active || b.trees.some((r) => r.w.active), st = top(b);
-        const under = on ? t.selected : this.hovered === w.id ? t.hover : t.chrome;
+        const lisa = isLisa(t);
+        const under = lisa ? lisaFill(t, lisaStatusFill(st)) : on ? t.selected : this.hovered === w.id ? t.hover : t.chrome;
         const iconPath = this.customIconOf(w.id);
         const dimmed = dimInactive && !this.isGroupActive(b);
-        return h_flex().id(`rail-${w.id}`).relative().size(36).flex_none().rounded(6).items_center().justify_center().bg(under)
+        return h_flex().id(`rail-${w.id}`).relative().size(36).flex_none().rounded(lisa ? 18 : 6).items_center().justify_center().bg(under)
+          .when(lisa, (el) => el.border_3().border_color(on ? (t.ring ?? t.border) : t.border))
           .when(dimmed, (el) => el.opacity(this.hovered === w.id ? 0.75 : 0.35))
           .tooltip(w.name)
           .on_hover((over, cx) => { if (over) this.hovered = w.id; else if (this.hovered === w.id) this.hovered = null; cx.notify(); })
           .on_click(() => run("space.select", { id: w.id }))
           .on_mouse_down("right", () => this.menu(w))
-          .when(st === "blocked", (el) => el.child(blockedRing(t, 6, false)))
+          .when(st === "blocked" && !lisa, (el) => el.child(blockedRing(t, 6, false)))
           .child(avatar(t, w.name, colorOf(w.id, t), 28, under, st, pins.includes(w.id)
             ? div().absolute().left(-PIN / 2).top(-PIN / 2).size(PIN).text_color(pinInk(t, true)).child(svg(`${ICONS}/pin.svg`).size(PIN))
             : null, on || this.hovered === w.id, iconPath));
@@ -953,10 +987,14 @@ end try`
     const filter = this.filterId();
     const filterLabel = SPACE_FILTERS.find((f) => f.id === filter)?.label ?? "Tümü";
     const actionBtn = (id, iconName, tip, active, onClick) =>
-      div().id(id).size(26).flex_none().flex().items_center().justify_center().rounded(6).cursor_pointer()
-        .text_color(active ? t.accent : t.dim)
-        .when(active, (el) => el.bg(t.selected))
-        .hover((s) => s.bg(t.hover).text_color(bright(t)))
+      div().id(id).size(isLisa(t) ? 28 : 26).flex_none().flex().items_center().justify_center().cursor_pointer()
+        .when(isLisa(t), (el) => el.rounded_full().border_3().border_color(active ? t.border : "#00000000")
+          .bg(active ? lisaFill(t, 5) : "#00000000").text_color(active ? lisaOnFill(t, 5) : t.muted)
+          .hover((s) => s.bg(lisaFill(t, 3)).border_color(t.border).text_color(lisaOnFill(t, 3))))
+        .when(!isLisa(t), (el) => el.rounded(6)
+          .text_color(active ? t.accent : t.dim)
+          .when(active, (el) => el.bg(t.selected))
+          .hover((s) => s.bg(t.hover).text_color(bright(t))))
         .tooltip(tip)
         .on_mouse_down("left", (_e, cx) => cx.stop_propagation())
         .on_click(onClick)

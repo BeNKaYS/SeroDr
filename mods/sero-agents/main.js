@@ -3,6 +3,17 @@ import { View, div, image, svg } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
 import { agents, terminals, panes, focused, spaces, run, hc, notify, theme, shared, setShared, setAgentOrder, openOverlay, closeOverlay, props, window, layout } from "herdr";
 
+import { MONO as LMONO, fill as lisaFill, onFill as lisaOnFill, statusFill as lisaStatusFill, lift as lisaLift, chip as lisaChip, label as lisaLabel } from "./lisa.js";
+
+// Lisa look when the theme carries Lisa fills (lisa-day / lisa-dusk).
+const isLisa = (t) => Boolean(t?.fill_1);
+// The theme as seen on a fill: every text colour becomes the fill's ink.
+const onPill = (t, n) => {
+  const ink = lisaOnFill(t, n);
+  return { ...t, foreground: ink, muted: ink, dim: ink, done: ink, blocked: ink, working: ink, idle: ink,
+    input: "#00000022", hover: "#00000014", selected: "#00000000", raised: "#00000022" };
+};
+
 function find(node, id) {
   if (node?.id === id) return node;
   for (const child of node?.children ?? []) {
@@ -355,6 +366,12 @@ export default class SeroAgents extends View {
   }
 
   status(t, a, compact = false) {
+    const page = this.page;
+    if (isLisa(page)) {
+      if (a.status === "working") return svg("mods/workspace-chrome/spinner.svg").size(12).mx(1).flex_none().text_color(t.foreground).spin(900);
+      if (a.status === "blocked") return lisaChip(page, compact ? "!" : "Onay bekliyor", 3).h(20).px(compact ? 6 : 8).text_size(compact ? 10.5 : 9.5);
+      return div();
+    }
     const color = t[a.status] ?? t.dim;
     if (a.status === "working") return svg("mods/workspace-chrome/spinner.svg").size(12).mx(1).flex_none().text_color(t.working).spin(900);
     if (a.status === "blocked" && compact) return div().size(14).flex_none().rounded(4).bg(t.blocked + "26").text_size(10.5).font_bold().text_color(t.blocked).flex().items_center().justify_center().child("!");
@@ -367,6 +384,8 @@ export default class SeroAgents extends View {
     const t = theme();
     if (props()?.sortMenu) return this.sortMenu(t);
     if (props()?.cmdMenu) return this.cmdMenu(t);
+    const lisa = isLisa(t);
+    this.page = t;
     const collapsed = narrow();
     const sort = sortOf();
     let list = agents();
@@ -437,7 +456,16 @@ export default class SeroAgents extends View {
       if (detail.get(a.address) == null && seen[`${a.space_name}\u0000`] > 1) detail.set(a.address, label(a));
     }
 
+    // Lisa: the row is a 36px pill of its status fill; the focused one lifts.
     const row = (a, i, subs = []) => {
+      if (!lisa) return rowWith(t, a, i, subs);
+      const n = lisaStatusFill(a.status);
+      // No shadow; the focused agent carries a thicker black edge.
+      const el = rowWith(onPill(t, n), a, i, subs).bg(lisaFill(t, n)).border_color(t.border).rounded_full()
+        .when(a.focused, (el) => el.border(4)).when(!a.focused, (el) => el.border_3());
+      return collapsed ? el.h(28).mb(4) : lisaLift(t, el.h(36).px(10), false);
+    };
+    const rowWith = (t, a, i, subs = []) => {
       const pic = icon(a.program, 16, t.foreground);
       const more = detail.get(a.address);
       const machine = a.address.includes("/") ? a.address.split("/")[0] : null;
@@ -546,8 +574,10 @@ export default class SeroAgents extends View {
           open ? this.folded.add(g.id) : this.folded.delete(g.id);
           cx.notify();
         })
-        .child(div().truncate().text_color(t[g.status] ?? t.dim).child(g.label))
-        .when(byPriority || !open, (el) => el.child(div().text_color(t.dim).child(String(g.members.length))))
+        .when(lisa, (el) => el.child(lisaLabel(t, g.label).truncate())
+          .child(lisaChip(t, String(g.members.length), lisaStatusFill(g.status ?? top)).h(18).px(7).text_size(10)))
+        .when(!lisa, (el) => el.child(div().truncate().text_color(t[g.status] ?? t.dim).child(g.label))
+          .when(byPriority || !open, (el) => el.child(div().text_color(t.dim).child(String(g.members.length)))))
         .child(div().flex_1())
         .when(!open, (el) => el
           .when(!byPriority && top && top !== "idle", (el) => el.child(this.status(t, { status: top }, true)))
@@ -561,7 +591,8 @@ export default class SeroAgents extends View {
       .size_full()
       .min_h(0)
       .bg(t.chrome)
-      .border_t(1)
+      .when(lisa, (el) => el.border_t_3())
+      .when(!lisa, (el) => el.border_t(1))
       .border_color(t.border)
       .text_size(13)
       .when(!collapsed, (el) =>
@@ -574,7 +605,7 @@ export default class SeroAgents extends View {
             .flex_none()
             .items_center()
             .justify_between()
-            .child(div().text_size(11.5).font_medium().text_color(t.dim).child("Ajanlar"))
+            .child(lisa ? lisaLabel(t, "Ajanlar") : div().text_size(11.5).font_medium().text_color(t.dim).child("Ajanlar"))
             .child(
               div()
                 .id("ag-sort")

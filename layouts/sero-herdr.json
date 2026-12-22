@@ -8,8 +8,8 @@
   ],
   "background": "canvas",
   "theme": {
-    "light": "serodr-light",
-    "dark": "serodr"
+    "light": "sero-light",
+    "dark": "sero-dark"
   },
   "terminal_padding": [
     14,
@@ -156,7 +156,7 @@
                   },
                   "header": {
                     "content": {
-                      "mod": "pane"
+                      "mod": "sero-pane"
                     },
                     "height": 30,
                     "position": "top",

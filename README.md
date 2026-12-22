@@ -1,6 +1,6 @@
-# SeroDr v2.0.2
+# SeroDr v2.0.3
 
-Herdr için sıfırdan temizlenmiş, bağımsız ve tamamen Türkçe düzen (`sero-herdr`), tema paketi ve `sero-*` modül koleksiyonu.
+Herdr için sıfırdan temizlenmiş, bağımsız ve tamamen Türkçe iki düzen (`sero-herdr` ve neon `sero-90s`), tema paketi ve `sero-*` modül koleksiyonu.
 
 ## Kurulum (macOS)
 
@@ -10,11 +10,11 @@ Herdr için sıfırdan temizlenmiş, bağımsız ve tamamen Türkçe düzen (`se
 ./SeroDr-Kur.command
 ```
 
-Betik mevcut ayarları `~/.serodr-backups/` altına yedekler, `sero-herdr` düzenini, temaları, `sero-*` modüllerini, `programs.json` ve `bin/` araçlarını (`~/.local/bin`) kurar.
+Betik mevcut ayarları `~/.serodr-backups/` altına yedekler, `sero-herdr` ve `sero-90s` düzenlerini, temaları, yazı tiplerini (`fonts/`), `sero-*` modüllerini, `programs.json` ve `bin/` araçlarını (`~/.local/bin`) kurar.
 
 ## Kurulum (Windows)
 
-`SeroDr-Kur.bat` dosyasına çift tıklayın. Asıl kurulumu yanındaki `SeroDr-Kur.ps1` yapar; Python gerekmez.
+`SeroDr-Kur.bat` dosyasına çift tıklayın. Tek dosyadır: kurulum kodu (PowerShell) dosyanın içine gömülüdür, ayrı bir `.ps1` ya da Python gerekmez.
 
 - Hedef: `%USERPROFILE%\.config\herdr-app` (`HERDR_APP_HOME` ile değiştirilebilir)
 - Yedek: `%USERPROFILE%\.serodr-backups\`
@@ -25,12 +25,34 @@ Kökteki `settings.json`, terminal kontrastı için `minimum_contrast: 4.5` ayar
 
 Sol listedeki **Yeni Oturum** düğmesi yalnız **Yeni Alan**, **Yeni Çalışma Ağacı** ve **Çalışma Ağacı Aç** seçeneklerini gösterir. Ajan seçimi üst sekme çubuğundaki **+** menüsünde kalır. Ayrı `SeroDr-Chat` paketi bu kurulumun kapsamına girmez.
 
+## Durumu taşıma (SeroDr-Durum)
+
+Kenar çubuğu/panel boyutları, açık düzen, filtreler, alan simgeleri, sabitlemeler, panel tercihleri ve pencere boyutu kurulumla gelmez; kullanırken oluşur. Bunları taşımak için:
+
+- macOS: `SeroDr-Durum.command`, Windows: `SeroDr-Durum.bat` (çift tıkla)
+- **1) Yedekle** → durum bu klasördeki `durum/` içine yazılır (klasörle birlikte taşınır; eski yedek `~/.serodr-backups/` altına alınır)
+- **2) Geri yükle** → Herdr kapalıyken uygulanır; mevcut durum önce `~/.serodr-backups/durum-oncesi-*` altına yedeklenir
+
+Sıra: eski makinede Yedekle → SeroDr klasörünü taşı → yeni makinede `SeroDr-Kur` → Herdr'i kapat → `SeroDr-Durum` ile Geri yükle. Alanların kendisi, sekmeler ve terminaller herdr-core'da yaşadığı için taşınmaz.
+
+## Düzenler ve temalar
+
+| Düzen | Açık tema | Koyu tema |
+|---|---|---|
+| `sero-herdr` | Sero Light | Sero Dark |
+| `sero-90s` | Sero 90s Light | Sero 90s Dark |
+
+`sero-90s`, [Lisa](https://www.billyhunt.com/design-systems/lisa/) tasarım dilinden uyarlanmış neon görünümdür: üstte altı renkli şerit, 3px siyah kenarlar, duruma göre renklenen hap satırlar (çalışıyor lila, onay bekliyor pembe, bitti yeşil, boşta camgöbeği), sarı hover, Bungee Shade başlık, Nunito arayüz ve Comic Shanns Mono terminal yazı tipi (Türkçe harfler tam). Sol kenar çubuğu ve sağ panel sürüklenerek genişletilir. Aynı `sero-*` modülleri iki düzende de çalışır; Lisa tarzı yalnız Sero 90s temalarında çizilir. Alt durum çubuğu `lisa-workspace-status` modülüdür.
+
+Yazı tipleri Herdr açılışta yüklendiği için kurulumdan sonra Herdr'i yeniden başlatın. Lisanslar `fonts/` içindedir (SIL OFL ve MIT).
+
 ## Modüller
 
-- `sero-chrome` — Sol kenar çubuğu (başlık, arama, `SeroBetterSetting`, `Herdr Ayarları`, `Sero Browser`, `Sero Boss`, `Sero Satranç`, `Karala-Sero`, `Makine ekle`, Herdr varsayılan düzen gizleyici)
+- `sero-chrome` — Sol kenar çubuğu (başlık, arama, `SeroBetterSetting`, `Herdr Ayarları`, `Sero Browser`, `Sero Boss`, `Sero Panel`, `Sero Satranç`, `Karala-Sero`, `Makine ekle`, Herdr varsayılan düzen gizleyici)
 - `sero-spaces` — Sol alanlar listesi (manuel sıra, En üste taşı, Finder'da aç, onay bekleyen kırmızı pulse)
 - `sero-agents` — Türkçe ajan listesi (öncelik / alana göre gruplama, sabitleme)
 - `sero-tabs` — Üst sekme çubuğu (son sekme kapanınca space kapanmaz, `Dosyalar`, `Beceriler`, `Komutlar`, `sero-scripts` düğmesi)
+- `sero-pane` — Türkçe panel başlığı ve dönen çalışma simgesine tıklayınca açılan canlı arka plan işlem izleyici (araç akışı, alt ajanlar, süreç ağacı, canlı çıktı, pencereye sabitleme)
 - `sero-scripts` — Hızlı proje script çalıştırıcı
 - `sero-filetree` — Türkçe dosya ağacı (`Ağaç / Son / Değişen`, Git özeti, boyut/tarih, kendi Material ikonları)
 - `sero-mcpskill` — Sağ panelde Beceriler ve MCP yönetimi
@@ -48,7 +70,7 @@ Sol listedeki **Yeni Oturum** düğmesi yalnız **Yeni Alan**, **Yeni Çalışma
 ## Kısayollar
 
 - `Cmd+Alt+,` — SeroBetterSetting
-- `Cmd+Shift+L` — Düzen değiştir (`sero-herdr`)
+- `Cmd+Shift+L` — Düzen değiştir (`sero-herdr` ↔ `sero-90s`); kurulum sonunda `sero-90s` açılır
 
 ## Geliştirici
 

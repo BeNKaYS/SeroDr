@@ -5,9 +5,9 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 HERDR_HOME="${HERDR_APP_HOME:-$HOME/.config/herdr-app}"
 STAMP="$(date +%Y%m%d-%H%M%S)"
 BACKUP_DIR="$HOME/.serodr-backups/kurulum-oncesi-$STAMP"
-VERSION="2.0.2"
+VERSION="2.0.3"
 if [ -f "$SCRIPT_DIR/version.json" ] && command -v python3 >/dev/null 2>&1; then
-  VERSION="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8")).get("surum","2.0.2"))' "$SCRIPT_DIR/version.json" 2>/dev/null || echo "2.0.2")"
+  VERSION="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8")).get("surum","2.0.3"))' "$SCRIPT_DIR/version.json" 2>/dev/null || echo "2.0.3")"
 fi
 
 clear
@@ -28,7 +28,7 @@ fi
 if [ ! -d "$HERDR_HOME" ]; then
   echo "Bilgi: $HERDR_HOME henüz yok (sıfır kurulum), klasörler oluşturuluyor."
 fi
-mkdir -p "$HERDR_HOME/layouts" "$HERDR_HOME/themes" "$HERDR_HOME/mods"
+mkdir -p "$HERDR_HOME/layouts" "$HERDR_HOME/themes" "$HERDR_HOME/mods" "$HERDR_HOME/fonts"
 
 # 1) Üzerine yazılacak mevcut dosyaları ~/.serodr-backups altında yedekle
 NEED_BACKUP=0
@@ -82,6 +82,14 @@ for f in "$SCRIPT_DIR/themes"/*; do
   [[ "$f" == *.json ]] && THEME_COUNT=$((THEME_COUNT + 1))
 done
 
+# sero-90s düzeninin yazı tipleri (Herdr açılışta yükler); aynı adlı dosya yalnızca güncellenir
+FONT_COUNT=0
+for f in "$SCRIPT_DIR/fonts"/*; do
+  [ -f "$f" ] || continue
+  cp "$f" "$HERDR_HOME/fonts/"
+  [[ "$f" == *.ttf ]] && FONT_COUNT=$((FONT_COUNT + 1))
+done
+
 MOD_COUNT=0
 for mod_dir in "$SCRIPT_DIR/mods"/*; do
   [ -d "$mod_dir" ] || continue
@@ -125,7 +133,7 @@ if [ -d "$SCRIPT_DIR/bin" ]; then
   done
 fi
 
-echo "✓ Kopyalandı: $LAYOUT_COUNT düzen, $THEME_COUNT tema, $MOD_COUNT modül."
+echo "✓ Kopyalandı: $LAYOUT_COUNT düzen, $THEME_COUNT tema, $FONT_COUNT yazı tipi, $MOD_COUNT modül."
 
 # 3) Kontrast ayarını birleştir; diğer kullanıcı ayarları ve daha yüksek kontrast korunur.
 if [ -f "$SCRIPT_DIR/settings.json" ]; then
@@ -182,16 +190,25 @@ PY
   echo "✓ Kısayollar birleştirildi (⌘⌥, → SeroBetterSetting)."
 fi
 
-# 5) Herdr çalışıyorsa sero-herdr düzenine geç
+# 5) sero-90s düzenini aç: Herdr açıksa hemen geç, kapalıysa ilk açılışta gelsin
 echo ""
-if command -v herdr-app >/dev/null 2>&1; then
-  if herdr-app do layout.switch --name sero-herdr >/dev/null 2>&1 || herdr-app do layout.switch '{"name":"sero-herdr"}' >/dev/null 2>&1; then
-    echo "✓ Herdr 'sero-herdr' düzenine geçirildi."
-  else
-    echo "ℹ Herdr şu an açık değil; açtıktan sonra Cmd+Shift+L ile 'sero-herdr' seçebilirsin."
-  fi
+if command -v herdr-app >/dev/null 2>&1 && { herdr-app do layout.switch --name sero-90s >/dev/null 2>&1 || herdr-app do layout.switch '{"name":"sero-90s"}' >/dev/null 2>&1; }; then
+  echo "✓ Herdr 'sero-90s' düzenine geçirildi."
 else
-  echo "ℹ 'herdr-app' PATH'te bulunamadı; Herdr'i açıp Cmd+Shift+L ile 'sero-herdr' seçebilirsin."
+  # Herdr kapalı: gösterilecek düzeni shared.json'a yaz (diğer anahtarlar korunur)
+  python3 - "$HERDR_HOME/shared.json" <<'PY'
+import json, os, sys
+p = sys.argv[1]
+try:
+    d = json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {}
+except Exception:
+    d = None
+if isinstance(d, dict):
+    d["layout"] = "sero-90s"
+    with open(p, "w", encoding="utf-8") as f:
+        json.dump(d, f, indent=2, ensure_ascii=False)
+PY
+  echo "✓ Herdr açıldığında 'sero-90s' düzeniyle başlayacak (Cmd+Shift+L ile 'sero-herdr'e geçebilirsin)."
 fi
 
 echo ""

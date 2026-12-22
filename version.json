@@ -1,5 +1,5 @@
 {
-  "surum": "2.0.2",
-  "tarih": "2026-12-12",
-  "not": "SeroDr v2.0.2: 17 sero-* modülü herdr-app 0.1.21 check'ten geçiyor. setTimeout yerine cx.sleep (karala-sero, sero-better-setting, sero-reader, sero-term-menu), güvenli pano okuma (safeClip), eksik mod.json title/version/description alanları tamamlandı. Windows kurulumu eklendi (SeroDr-Kur.bat + SeroDr-Kur.ps1)."
+  "surum": "2.0.3",
+  "tarih": "2026-12-21",
+  "not": "SeroDr v2.0.3: yeni neon sero-90s düzeni (Lisa uyarlaması, Sero 90s Light/Dark temaları, fonts/ klasörü, lisa-workspace-status). Temalar Sero Light / Sero Dark olarak sadeleştirildi (Amoled, Midnight, Paper kaldırıldı). sero-chrome Herdr'in geri yazdığı Atom One Dark temasını gizler. Kurulum yazı tiplerini de kopyalar."
 }
